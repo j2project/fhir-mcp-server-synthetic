@@ -1,0 +1,460 @@
+/* FHIR MCP Server: only what this page needs beyond the shared system. */
+.about-list {
+  list-style: revert;
+  padding-inline-start: 1.25em;
+  display: grid;
+  gap: var(--space-1);
+}
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+.page > * {
+  min-inline-size: 0;
+}
+.page code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Start ---------- */
+.intro {
+  display: grid;
+  gap: var(--space-3);
+}
+.first-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.doors {
+  margin-block-end: var(--space-5);
+}
+.intro h1 {
+  max-inline-size: 26ch;
+}
+.intro__lede,
+.start__steps > p {
+  max-inline-size: 62ch;
+}
+
+/* ---------- Links to a step ---------- */
+.step-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: var(--target);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+.step-link--strong {
+  justify-content: center;
+  padding-inline: 1.15em;
+  border-radius: var(--radius-control);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  text-decoration: none;
+}
+.step-link--strong:hover {
+  background: var(--btn-bg-hover);
+  color: var(--btn-text-hover);
+}
+
+/* ---------- Four doors and a wall: one corridor, with one floor ---------- */
+.doors {
+  display: grid;
+  padding: 0;
+  overflow: hidden;
+}
+.door {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  min-inline-size: 0;
+}
+.door + .door {
+  border-block-start: 1px solid var(--border-subtle);
+}
+.door__wall {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding-block-start: var(--space-4);
+}
+.door__art {
+  inline-size: 5rem;
+  block-size: auto;
+  display: block;
+}
+.door__words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+.door__go {
+  margin-block-start: auto;
+}
+.door__light {
+  fill: color-mix(in srgb, var(--tone) 34%, var(--surface-raised));
+}
+.door[data-tone='stopped'] .door__light {
+  fill: var(--tone-bg);
+}
+.door__frame {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 3;
+}
+.door__leaf {
+  fill: var(--surface-raised);
+  stroke: var(--tone);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transform-origin: 24px 0;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.door__knob {
+  fill: var(--tone);
+  transform-origin: 24px 0;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.door:hover .door__leaf,
+.door:hover .door__knob,
+.door:focus-within .door__leaf,
+.door:focus-within .door__knob {
+  transform: scaleX(0.55);
+}
+.door__bricks {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.75;
+}
+.door[data-tone='stopped'] h3,
+.door__no {
+  color: var(--tone);
+}
+.door__no {
+  font-weight: 600;
+}
+@media (min-width: 64rem) {
+  .doors {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .door {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .door + .door {
+    border-block-start: 0;
+  }
+  .door__wall {
+    padding-block-start: var(--space-5);
+    border-block-end: 3px solid var(--border-structural);
+    background: var(--surface-sunken);
+  }
+  .door__art {
+    inline-size: 8.5rem;
+  }
+}
+
+/* ---------- The steps ---------- */
+.steps {
+  display: grid;
+  gap: var(--space-2);
+}
+.steps a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem var(--space-3);
+  min-block-size: var(--target);
+  block-size: 100%;
+  padding: 0.4rem var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.steps a:hover {
+  background: var(--tone-bg);
+}
+.steps a[aria-current] {
+  border-color: var(--tone);
+  background: var(--tone-bg);
+  box-shadow: 0 0 0 1px var(--tone);
+}
+/* High contrast mode takes the color and the shadow away. The thick border stays. */
+@media (forced-colors: active) {
+  .steps a[aria-current] {
+    border-width: 4px;
+  }
+}
+.steps__number {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  min-inline-size: 2.4em;
+  color: var(--tone);
+  font-weight: 700;
+}
+.steps__label {
+  font-size: var(--step--1);
+  line-height: 1.25;
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .steps[data-view='list'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 63.99rem) {
+  .steps[data-view='row'] {
+    grid-template-columns: repeat(auto-fit, minmax(var(--target), 1fr));
+  }
+  .steps[data-view='row'] a {
+    justify-content: center;
+    padding: 0.25rem;
+  }
+  .steps[data-view='row'] .steps__number {
+    min-inline-size: 0;
+  }
+  .steps[data-view='row'] .steps__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 29.99rem) {
+  .steps[data-view='row'] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .steps {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+  .steps[data-view='row'] {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .steps a {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.4rem;
+    text-align: center;
+  }
+  .steps__number {
+    min-inline-size: 0;
+  }
+}
+
+.step {
+  display: grid;
+  gap: var(--space-5);
+}
+.step > * {
+  min-inline-size: 0;
+}
+.step__head {
+  display: grid;
+  gap: var(--space-1);
+  max-inline-size: 68ch;
+}
+.call {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.part {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+  border-radius: var(--radius-card);
+}
+.part--side {
+  background: var(--surface-sunken);
+}
+.part--answer {
+  gap: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+}
+.part > * {
+  min-inline-size: 0;
+}
+.part__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+.part q {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 64rem) {
+  .call {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 15rem);
+  }
+  .part--side {
+    position: sticky;
+    inset-block-start: 6rem;
+  }
+}
+.page .tool-name {
+  font-weight: 650;
+  font-size: 1rem;
+}
+.page .log-line,
+.raw {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.log-line {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--border-structural);
+}
+.raw {
+  max-block-size: 24rem;
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+.onward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+}
+.onward > :last-child {
+  margin-inline-start: auto;
+}
+
+/* ---------- The answers ---------- */
+.part .j-more > .stack,
+.part .j-more > div > .stack {
+  padding-block-start: var(--space-3);
+}
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--tone);
+  font-size: 1rem;
+}
+.group__rows {
+  display: grid;
+}
+.group__rows > li {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--border-subtle);
+}
+.records {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.records code {
+  padding: 0.1em 0.45em;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+}
+.caution,
+.for-a-person,
+.quoted__mark {
+  display: flex;
+  gap: 0.5em;
+}
+.caution {
+  color: var(--evidence-provisional);
+}
+.for-a-person,
+.quoted__mark {
+  color: var(--tone);
+}
+.caution .j-icon,
+.for-a-person .j-icon,
+.quoted__mark .j-icon {
+  flex: none;
+  margin-block-start: 0.15em;
+}
+.quoted {
+  display: grid;
+  gap: var(--space-2);
+}
+.sides {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.side {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  padding: var(--space-3);
+  border: 1.5px solid var(--tone);
+  border-radius: var(--radius-md);
+}
+.tools {
+  display: grid;
+  gap: var(--space-5) var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.tools > li {
+  align-content: start;
+  padding-block-start: var(--space-3);
+  border-block-start: 2px solid var(--evidence-confirmed);
+}
+.tools h3 {
+  font-size: 1rem;
+}
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  place-items: start;
+}
+.result__value {
+  font-size: var(--step-2);
+  font-weight: 650;
+  line-height: 1.15;
+}
+.result .caution {
+  grid-column: 1 / -1;
+}
+@media (min-width: 40rem) {
+  .result {
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
+  }
+}
+.no {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--tone-bg);
+}
+.no__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--tone);
+  font-size: var(--step-1);
+  font-weight: 650;
+}

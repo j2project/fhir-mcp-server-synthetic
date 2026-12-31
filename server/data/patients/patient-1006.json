@@ -1,0 +1,129 @@
+{
+  "resourceType": "Bundle",
+  "id": "bundle-1006",
+  "type": "collection",
+  "timestamp": "2026-12-31T08:00:00-08:00",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "patient-1006",
+        "identifier": [
+          {
+            "system": "https://example.org/patient-number",
+            "value": "P-1006"
+          }
+        ],
+        "name": [
+          {
+            "use": "official",
+            "family": "Thorsby",
+            "given": ["Thandeka"]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "2001-05-30"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "result-1006-1",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "85354-9"
+            }
+          ],
+          "text": "Blood pressure"
+        },
+        "subject": {
+          "reference": "Patient/patient-1006"
+        },
+        "effectiveDateTime": "2026-12-03T13:10:00-08:00",
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8480-6"
+                }
+              ],
+              "text": "Systolic"
+            },
+            "valueQuantity": {
+              "value": 112,
+              "unit": "mmHg",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8462-4"
+                }
+              ],
+              "text": "Diastolic"
+            },
+            "valueQuantity": {
+              "value": 70,
+              "unit": "mmHg",
+              "system": "http://unitsofmeasure.org",
+              "code": "mm[Hg]"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "DocumentReference",
+        "id": "note-1006-1",
+        "status": "current",
+        "docStatus": "preliminary",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "34109-9"
+            }
+          ],
+          "text": "Visit note"
+        },
+        "subject": {
+          "reference": "Patient/patient-1006"
+        },
+        "date": "2026-12-03T13:45:00-08:00",
+        "author": [
+          {
+            "reference": "Practitioner/clinician-7"
+          }
+        ],
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain; charset=utf-8",
+              "data": "Rmlyc3QgdmlzaXQuIFJlY29yZHMgZnJvbSBoZXIgbGFzdCBjbGluaWMgd2VyZSBhc2tlZCBmb3IgYW5kIGFyZW7igJl0IGhlcmUgeWV0Lg=="
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

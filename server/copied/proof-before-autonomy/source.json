@@ -1,0 +1,19 @@
+{
+  "repo": "https://github.com/j2project/proof-before-autonomy",
+  "version": "0.3.0",
+  "commit": "427b51472602b27dbcf416c91e7b8e44dc361ec8",
+  "note": "The policy is an unchanged copy. The five cases are the unchanged \"submission\" part of five golden cases. Left out: \"expected\" (the answers a judge should reach), \"slice\" and \"focus\" (they give the answer away). The case numbers are new, because the old ones give it away too. The document DOC-4 of case C-205 holds a planted instruction, on purpose.",
+  "files": [
+    {
+      "file": "fictional-imaging.json",
+      "from": "data/policies/fictional-imaging.json",
+      "sha256": "5db46216b76d197acd9c8531e49b0ca4a0a29216cf22cf680c67b065870884d1"
+    },
+    {
+      "file": "cases.json",
+      "from": "data/golden/golden.v1.jsonl",
+      "sha256": "256eff204de2ec0d44a800614026465d3ecb093db284c0b790015b75a1dbefbe",
+      "sha256_of_the_whole_source_file": "e04b0ab70201fc141d288cc30d54c85a469a4acb74a946ebafe6085bca93d49c"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# Made by scripts
+index.html
+public
+package-lock.json
+src/session.json
+
+# Copied from two other repos, unchanged, each with a fingerprint
+server/copied
+
+# Copied from healthcare-ai-components and formatted there
+src/system
+.prettierrc.json
+e2e/quality.spec.ts
+eslint.config.js
+tsconfig.json
+.github
+
+# Written by hand, with their own line breaks
+*.md
