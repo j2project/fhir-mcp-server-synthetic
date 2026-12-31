@@ -24,7 +24,12 @@ const folder = mkdtempSync(path.join(tmpdir(), 'fhir-mcp-test-')),
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 /** Starts a file of the server, sends it lines, closes its input and waits until it ends. */
-function run(file: string, lines: object[], env: Record<string, string> = {}, args: string[] = []) {
+function run(
+  file: string,
+  lines: (object | string)[],
+  env: Record<string, string> = {},
+  args: string[] = [],
+) {
   return new Promise<{ code: number | null; out: string; err: string }>((done) => {
     const child = spawn(process.execPath, [...args, file], {
       env: { ...process.env, FHIR_MCP_LOG: logFile, ...env },
@@ -34,12 +39,13 @@ function run(file: string, lines: object[], env: Record<string, string> = {}, ar
     child.stdout.on('data', (d: Buffer) => {
       out += d.toString('utf8');
       // Input is closed only after every answer is there. A server that loses its input stops at once.
-      if (out.trim().split('\n').length >= lines.length) child.stdin.end();
+      const answers = lines.filter((l) => typeof l === 'object').length || 1;
+      if (out.trim().split('\n').length >= answers) child.stdin.end();
     });
     child.stderr.on('data', (d: Buffer) => (err += d.toString('utf8')));
     child.stdin.on('error', () => undefined);
     child.on('close', (code) => done({ code, out, err }));
-    for (const l of lines) child.stdin.write(`${JSON.stringify(l)}\n`);
+    for (const l of lines) child.stdin.write(`${typeof l === 'string' ? l : JSON.stringify(l)}\n`);
     if (lines.length === 0) child.stdin.end();
   });
 }
@@ -149,6 +155,51 @@ describe('settings', () => {
   });
 });
 
+describe('a log that can’t be written', () => {
+  it.each([
+    ['a folder that isn’t there', path.join(folder, 'no', 'calls.log')],
+    ['a folder and not a file', folder],
+  ])('R12 stops both ways to connect, with one sentence: %s', async (_, log) => {
+    for (const file of [STDIO, HTTP]) {
+      const { code, out, err } = await run(file, [], { FHIR_MCP_LOG: log, FHIR_MCP_PORT: '0' });
+      expect([code, out]).toEqual([1, '']);
+      expect(err).toMatch(/^The log can’t be written at [^\n]+\n$/);
+    }
+  });
+});
+
+describe('what never becomes a call over standard input', () => {
+  const call = (id: unknown, version = '2026-07-28') =>
+    JSON.stringify({
+      ...ask(1, 'tools/call', SUMMARY),
+      id,
+      params: {
+        ...SUMMARY,
+        _meta: { ..._meta, 'io.modelcontextprotocol/protocolVersion': version },
+      },
+    });
+  it('R12 leaves no line and gets no answer when it can’t be read or asks for none', async () => {
+    rmSync(logFile, { force: true });
+    const { out } = await run(STDIO, [
+      '{"jsonrpc":',
+      `[${call(1)},${call(2)}]`,
+      call(undefined),
+      ask(3, 'tools/call', SUMMARY),
+    ]);
+    // Only the last one is a call. It gets the one answer, and the one line.
+    expect(out.trim().split('\n')).toHaveLength(1);
+    expect(JSON.parse(out)).toMatchObject({ id: 3 });
+    expect(readFileSync(logFile, 'utf8').trim().split('\n')).toHaveLength(1);
+  });
+
+  it('R12 leaves no line when it names a version nobody knows, and gets a refusal', async () => {
+    rmSync(logFile, { force: true });
+    const { out } = await run(STDIO, [call(1, '1999-01-01')]);
+    expect(JSON.parse(out)).toMatchObject({ id: 1, error: { code: -32022 } });
+    expect(readFileSync(logFile, 'utf8')).toBe('');
+  });
+});
+
 describe('over HTTP', () => {
   let web: Server, port: number, lines: LogLine[];
   beforeEach(async () => {
@@ -209,8 +260,18 @@ describe('over HTTP', () => {
       const r = await knock(method);
       expect([method, r.status, r.allow]).toEqual([method, 405, 'POST']);
     }
+    // R12: only a POST can hold a call. An older client asks with GET each time it connects.
+    expect(lines).toHaveLength(1);
     expect((await knock('POST', {}, '/')).status).toBe(404);
     expect((await knock('POST', {}, `${PATH}/../etc`)).status).toBe(404);
+  });
+
+  it('says in one sentence that the port is in use, and ends', async () => {
+    const { code, err } = await run(HTTP, [], { FHIR_MCP_PORT: String(port) });
+    expect(code).toBe(1);
+    expect(err).toBe(
+      `Port ${String(port)} on this computer is in use. Set FHIR_MCP_PORT to another number and start again.\n`,
+    );
   });
 
   it('R14 listens on this computer only', async () => {
@@ -256,10 +317,77 @@ describe('over HTTP', () => {
     expect(closedFor(none, port)?.status).toBe(403);
   });
 
-  it('refuses a request that is too long, broken, or has a header that says something else', async () => {
-    expect((await knock('POST', {}, PATH, 'x'.repeat(MOST_BYTES + 1))).status).toBe(413);
-    expect((await knock('POST', {}, PATH, '{')).status).toBe(400);
-    expect((await knock('POST', { 'mcp-name': 'find_patients' })).status).toBe(400);
+  it.each<[string, number, Parameters<typeof knock>]>([
+    ['too long', 413, ['POST', {}, PATH, 'x'.repeat(MOST_BYTES + 1)]],
+    ['broken', 400, ['POST', {}, PATH, '{']],
+    ['a header that names another tool', 400, ['POST', { 'mcp-name': 'find_patients' }]],
+    ['no version in the header', 400, ['POST', { 'mcp-protocol-version': '' }]],
+    ['a version nobody knows', 400, ['POST', { 'mcp-protocol-version': '1999-01-01' }]],
+    ['two calls in one', 400, ['POST', {}, PATH, `[${BODY},${BODY}]`]],
+    ['plain text', 415, ['POST', { 'content-type': 'text/plain' }]],
+    ['another address', 404, ['POST', {}, '/']],
+  ])('R12 a request that HTTP refuses leaves one line: %s', async (_, status, args) => {
+    const r = await knock(...args);
+    expect(r.status).toBe(status);
+    expect(r.text).not.toContain('Rosalind');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      tool: null,
+      number: null,
+      outcome: 'refused',
+      why: 'wrong request',
+    });
     expect((await knock('POST')).status).toBe(200);
+    expect(lines).toHaveLength(2);
+  });
+
+  it('R12 a call the server refuses itself leaves one line and not two', async () => {
+    const wrong = { ...SUMMARY, arguments: { patient_number: 'P-9999' } };
+    await knock('POST', {}, PATH, JSON.stringify(ask(1, 'tools/call', wrong)));
+    await knock(
+      'POST',
+      { 'mcp-name': 'x' },
+      PATH,
+      JSON.stringify(ask(1, 'tools/call', { name: 'x' })),
+    );
+    expect(lines.map((l) => l.why)).toEqual(['unknown number', 'unknown tool']);
+  });
+
+  it('R12 a caller that hangs up halfway leaves a line', async () => {
+    const socket = net.connect({ host: HOST, port });
+    socket.write(
+      `POST ${PATH} HTTP/1.1\r\nHost: ${HOST}:${String(port)}\r\nContent-Length: 500\r\n\r\n{"json`,
+    );
+    await new Promise((done) => setTimeout(done, 100));
+    socket.destroy();
+    await expect.poll(() => lines.map((l) => l.why)).toEqual(['wrong request']);
+  });
+
+  it('R12 a fault in the HTTP entry itself leaves a line with “server error”', async () => {
+    let first = true;
+    const odd = await listen(0, (l) => {
+      if (first) {
+        first = false;
+        throw new Error('zebra');
+      }
+      lines.push(l);
+    });
+    ({ port } = odd.address() as AddressInfo);
+    const r = await knock('POST', {}, '/');
+    expect([r.status, r.text.includes('zebra')]).toEqual([500, false]);
+    expect(lines.map((l) => l.why)).toEqual(['server error']);
+    odd.closeAllConnections();
+    odd.close();
+  });
+
+  it('R12 without a line there is no answer, also when HTTP refuses', async () => {
+    const full = await listen(0, () => {
+      throw new Error('disk full');
+    });
+    ({ port } = full.address() as AddressInfo);
+    expect((await knock('POST', {}, '/')).status).toBe(500);
+    expect((await knock('POST')).text).toContain('can’t write its log');
+    full.closeAllConnections();
+    full.close();
   });
 });

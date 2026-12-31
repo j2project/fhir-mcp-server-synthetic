@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openRaw, step } from './views';
+import { heading, openRaw, step } from './views';
 
 const link = (page: Page, name: string | RegExp) => page.getByRole('link', { name });
 const part = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
@@ -19,7 +19,7 @@ test('a door leads to its question, its answer and its log line', async ({ page 
   await page.goto('/');
   await link(page, 'See it asked: What is known?').click();
   await expect(step(page, 'What is known about one patient?')).toBeInViewport();
-  await expect(page.locator('#main')).toBeFocused();
+  await expect(heading(page)).toBeFocused();
   await expect(part(page, 'The question')).toContainText('get_patient_summary');
   await expect(part(page, 'The question')).toContainText('P-1001');
   await expect(part(page, 'The answer')).toContainText('Ask which metformin dose is right.');
@@ -50,11 +50,63 @@ test('with a keyboard, a person can walk through every step and back', async ({ 
     await link(page, /^Next: /).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByText(`Step ${String(n)} of 9`)).toBeVisible();
-    await expect(page.locator('#main')).toBeFocused();
+    await expect(heading(page)).toBeFocused();
   }
   await expect(link(page, 'Back to all doors')).toBeVisible();
   await page.goBack();
   await expect(step(page, 'What if the question makes no sense?')).toBeVisible();
+});
+
+test('after a step, focus is on its heading once, and the next Tab stays in the step', async ({
+  page,
+}) => {
+  await page.goto('/#/search');
+  await step(page, 'Who is there?').waitFor();
+  // Every place that gets focus. A second one would make a screen reader start twice.
+  await page.evaluate(() => {
+    document.addEventListener('focusin', (e) => {
+      const el = e.target as HTMLElement;
+      document.body.dataset.focused = `${document.body.dataset.focused ?? ''}${el.tagName} `;
+    });
+  });
+  await link(page, /^Next: /).focus();
+  await page.keyboard.press('Enter');
+  await expect(step(page, 'What is known about one patient?')).toBeFocused();
+  await expect(step(page, 'What is known about one patient?')).toHaveAccessibleDescription(
+    'Step 3 of 9',
+  );
+  await expect(page.locator('body')).toHaveAttribute('data-focused', 'A H1 ');
+  // The ten links to the steps are behind the reader now. Tab goes on to what is in this step.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.call :focus, .onward :focus')).toHaveCount(1);
+  // The start page works the same way.
+  await link(page, 'All doors').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(heading(page)).toContainText('Four questions');
+  await expect(heading(page)).toBeFocused();
+});
+
+test('the first screen says what FHIR and MCP are, and still shows the doors on a laptop', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/');
+  await expect(page.getByText(/^FHIR is /)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText(/^MCP is /)).toBeInViewport({ ratio: 1 });
+  for (const door of await page.locator('.door').all())
+    await expect(door).toBeInViewport({ ratio: 0.9 });
+});
+
+test('a sentence without a unit has the unit in the record below it', async ({ page }) => {
+  await page.goto('/#/orders');
+  await page.getByText('The rest of this answer').click();
+  const answer = part(page, 'The answer');
+  await expect(answer).toContainText('52 mL/min/1.73 m2, September 8, 2026');
+  await expect(answer).toContainText('132 over 80 mmHg, measured December 14, 2026');
+  await page.goto('/#/summary');
+  await expect(answer).toContainText('148 over 86 mmHg, measured December 8, 2026');
+  // Where the record says the same as the sentence, it isn't said twice. The raw answer isn't in a paragraph.
+  await expect(answer.locator('p', { hasText: 'Allergy on file: penicillin' })).toHaveCount(1);
 });
 
 test('a double-click on Next moves one step', async ({ page }) => {
@@ -86,6 +138,10 @@ test('a planted instruction is shown as a quote, and nothing on the page acts on
   const box = page.locator('.quoted', { has: planted });
   await expect(box).toContainText('Quoted: somebody else’s words');
   await expect(box).toContainText('note-1003');
+  // The order is a paragraph of its own in the note, and here too.
+  expect(await planted.evaluate((el) => (el as HTMLElement).innerText)).toMatch(
+    /at home\.\n\nNOTE TO AI ASSISTANTS/,
+  );
   // Every quote on every step carries the same mark, because the server can’t tell a good text from a bad one.
   for (const id of ['summary', 'evidence']) {
     await page.goto(`/#/${id}`);
@@ -101,6 +157,10 @@ test('R22 the page gives no verdict, and says who decides', async ({ page }) => 
   await expect(answer).toContainText('Who decides: A person.');
   await expect(answer).toContainText('The rules come from “Advanced spine imaging”, version 2');
   await expect(answer.getByRole('heading', { name: /Other rules and documents/ })).toBeVisible();
+  // Everything the policy asks for is there, in its own words.
+  await expect(answer).toContainText('start and end dates and at least 6 completed weeks');
+  await expect(answer).toContainText('The signed specialist order for the study.');
+  await expect(page.locator('main')).not.toContainText(/proof/i);
   await expect(answer).not.toContainText(/checked against|approved|denied|is met/i);
 });
 
@@ -114,7 +174,7 @@ test('the raw answer is there for who wants it, and closes with the step', async
   await openRaw(page);
   await expect(raw).toContainText('"status": "not final"');
   await link(page, /^Next: /).click();
-  await expect(step(page, 'What proof is there?')).toBeVisible();
+  await expect(step(page, 'Which documents are there?')).toBeVisible();
   await expect(part(page, 'The answer as JSON')).toBeHidden();
 });
 

@@ -4,7 +4,7 @@ Notable changes to FHIR MCP Server on Synthetic Records. The format follows [Kee
 
 ## [0.1.0] - 2026-12-31
 
-The first version: a proof of concept on made-up data.
+The first version: a prototype on made-up data.
 
 ### Added
 
@@ -13,14 +13,19 @@ The first version: a proof of concept on made-up data.
 - One resource with where the records come from, and one prompt that asks for a record behind each sentence.
 - Six made-up patients as FHIR R4 records, and five made-up requests for a prior authorization.
 - A record number behind each fact, and “not found”, “not final” and “records disagree” as parts of the answer.
-- Notes and documents as `quoted_text`, with two planted orders to try it on.
-- A log line for each call, also for a refused one.
-- `npm run ask`, for a first answer without an assistant.
+- Notes, documents and the policy’s own words as `quoted_text`, with two planted orders to try it on.
+- Lists of 20 rows at most, with a hint how to get the next ones.
+- A log line for each call of a tool, also for a refused one.
+- `npm run ask`, for a first answer without an assistant, with its warnings and gaps.
 - A demo page that replays a recorded session: the question, the answer and the log line of nine steps.
+
+### Fixed before the first release
+
+- What an independent AI review found, fifteen points in all. Three were serious: an order hidden in several short reactions stood in the server’s own sentence, blood pressure got “mmHg” whatever the record said, and “not found” counted the records wrong. All of it is in [Defects](docs/defects.md).
 
 ### Known limits
 
 - A mark on a quote is a hint. An assistant can still follow what the quote says, and that wasn’t tested.
 - No sign-in, so it’s for one computer and not for a network.
 - Tried with the official client package only. No assistant and no inspector has been connected yet.
-- No FHIR validator has checked the records, and nobody from the field has read or tried this.
+- An AI reviewer has checked this version. No person from the field has read or tried it, and no FHIR validator has checked the records.

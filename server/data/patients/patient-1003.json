@@ -5,6 +5,7 @@
   "timestamp": "2026-12-31T08:00:00-08:00",
   "entry": [
     {
+      "fullUrl": "https://example.org/fhir/Patient/patient-1003",
       "resource": {
         "resourceType": "Patient",
         "id": "patient-1003",
@@ -26,6 +27,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/AllergyIntolerance/allergy-1003-1",
       "resource": {
         "resourceType": "AllergyIntolerance",
         "id": "allergy-1003-1",
@@ -65,6 +67,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/MedicationRequest/medicine-1003-1",
       "resource": {
         "resourceType": "MedicationRequest",
         "id": "medicine-1003-1",
@@ -91,6 +94,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/MedicationStatement/medicine-1003-2",
       "resource": {
         "resourceType": "MedicationStatement",
         "id": "medicine-1003-2",
@@ -119,6 +123,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1003-1",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1003-1",
@@ -163,6 +168,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1003-2",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1003-2",
@@ -207,6 +213,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1003-3",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1003-3",
@@ -251,6 +258,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1003-4",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1003-4",
@@ -295,6 +303,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1003-5",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1003-5",
@@ -343,6 +352,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1003-6",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1003-6",
@@ -409,6 +419,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1003-7",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1003-7",
@@ -475,6 +486,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/DocumentReference/note-1003-1",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "note-1003-1",

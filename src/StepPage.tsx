@@ -83,10 +83,12 @@ export function StepPage({ step }: { step: Step }) {
     <article key={step.id} className="step">
       <AllSteps view="row" current={step} />
       <header className="step__head">
-        <p className="small muted num">
+        <p id="place" className="small muted num">
           Step {at + 1} of {SESSION.steps.length}
         </p>
-        <h1>{words.title}</h1>
+        <h1 tabIndex={-1} aria-describedby="place">
+          {words.title}
+        </h1>
         <p>{words.lead}</p>
       </header>
       <div className="call">

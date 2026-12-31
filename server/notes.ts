@@ -5,7 +5,7 @@
 import type { NotUsed, Quote } from './answers.ts';
 import { subjectOf } from './fhir.ts';
 import type { ChartRecord, DocumentReference } from './fhir.ts';
-import { LONGEST_QUOTE, cutTo, dateOf, isShort, label, oneLine, visible } from './plain.ts';
+import { LONGEST_QUOTE, cutTo, dateOf, label, visible } from './plain.ts';
 import type { Chart } from './store.ts';
 
 export function quote(
@@ -101,7 +101,7 @@ export function readNotes(chart: Chart): { quotes: Quote[]; notUsed: NotUsed[] }
   };
 }
 
-const whenOf = (r: ChartRecord) =>
+export const whenOf = (r: ChartRecord) =>
   [r.effectiveDateTime, r.authoredOn, r.dateAsserted, r.recordedDate, r.date].find(
     (x) => typeof x === 'string',
   );
@@ -116,53 +116,4 @@ export function commentsOn(r: ChartRecord): Quote[] {
       written_by: writerOf(n.authorReference?.reference, r),
     }),
   );
-}
-
-/** Places in a record that never reach a sentence. */
-const NOT_SHOWN = new Set(['resourceType', 'id', 'system', 'reference', 'status', 'note', 'meta']);
-
-/**
- * The summary rules put names and doses into their own sentences, as they are. So this looks at every text in a record
- * first. Short ones stay, on one line. Long ones move to a quote, and the sentence says where they went.
- */
-export function moveLongText(records: readonly ChartRecord[]): {
-  records: ChartRecord[];
-  quotes: Quote[];
-} {
-  const quotes: Quote[] = [],
-    // The same long text gets the same words. Otherwise two records that agree would look as if they didn't.
-    places = new Map<string, string>();
-  const fit = (text: string, r: ChartRecord): string => {
-    const line = oneLine(text);
-    if (isShort(line)) return line;
-    const place = places.get(line) ?? `[quoted from ${r.id}]`;
-    if (!places.has(line)) {
-      places.set(line, place);
-      quotes.push(
-        quote(text, {
-          record: r.id,
-          kind: 'Long name or dose',
-          date: dateOf(whenOf(r)),
-          written_by: 'source not stated',
-        }),
-      );
-    }
-    return place;
-  };
-  const walk = (x: unknown, r: ChartRecord, key = ''): unknown => {
-    if (NOT_SHOWN.has(key)) return x;
-    if (typeof x === 'string') return fit(x, r);
-    // Several doses become one sentence, so together they have to be short too.
-    if (Array.isArray(x)) {
-      if (key === 'dosageInstruction' || key === 'dosage') {
-        const all = x.map((d: { text?: string }) => d.text ?? '').filter(Boolean);
-        if (all.length > 1) return [{ text: fit(all.join(' and '), r) }];
-      }
-      return x.map((y) => walk(y, r, key));
-    }
-    if (typeof x !== 'object' || x === null) return x;
-    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, walk(v, r, k)]));
-  };
-  // The walk changes texts and nothing else, so a record keeps its type.
-  return { records: records.map((r) => walk(r, r) as ChartRecord), quotes };
 }

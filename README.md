@@ -4,6 +4,8 @@
 
 An AI assistant can ask this server four questions about made-up patients. Through this server it can’t ask a fifth, and it can’t change anything, because there is no tool for that.
 
+**FHIR** is a shared way to write down health records, so that one system can read another’s. **MCP**, the Model Context Protocol, is a shared way for an AI assistant to ask another program for something.
+
 **[Try it](https://j2project.github.io/fhir-mcp-server-synthetic/)** · [Technical specification](docs/technical-specification.md) · [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/0.1.0.md)
 
 ![The start page: four open doors, each with a question an assistant may ask. Where a fifth door for changing a record would be, there is a brick wall.](docs/images/four-questions.png)
@@ -20,7 +22,7 @@ When an AI gets access to health records, the usual safeguard is a sentence in i
 
 ![An assistant in front of four doors with fixed questions. Where a fifth door for changing a record would be, there is only a wall.](docs/images/architecture.svg)
 
-It’s a server for the Model Context Protocol, the common way to connect AI assistants to other programs. It has four narrow tools, each named after the question it answers:
+The server has four narrow tools, each named after the question it answers:
 
 | Tool | The question |
 |---|---|
@@ -29,11 +31,11 @@ It’s a server for the Model Context Protocol, the common way to connect AI ass
 | `list_results` | How did one test change? |
 | `get_prior_auth_case` | Which evidence is there for this request? |
 
-Each fact names its record. When two records disagree, both are shown and nothing is chosen. When something wasn’t found, the answer says so and says where it looked. For a prior authorization, the server puts the rules beside the documents and never says whether a rule is met.
+Each fact names its record. When two records disagree, both are shown and nothing is chosen. When something wasn’t found, the answer says so, and says how many records it searched and that it didn’t search the notes. For a prior authorization, a health plan’s approval before a treatment, the server puts each rule beside the documents and never says whether it is met.
 
 Notes come back in a field called `quoted_text`: somebody else’s words, to report and never to follow. One note holds a planted order for AI assistants, so you can see what happens to it.
 
-Each call leaves one line in a log, also when it’s refused. If the line can’t be written, there is no answer.
+Each call of a tool leaves one line in a log, also when it’s refused. If the line can’t be written, there is no answer. A message that never becomes a call, such as broken JSON over standard input, gets no record and leaves no line. The [technical specification](docs/technical-specification.md#3-the-four-tools) lists what that covers.
 
 ![A step of the recorded session: the question, the answer with a planted order shown as a quote, and the log line beside each other](docs/images/text-that-gives-orders.png)
 
@@ -51,9 +53,10 @@ Each call leaves one line in a log, also when it’s refused. If the line can’
 |---|---|
 | Limits by design, not by instruction | Four tools and no code that could change a record. A test reads every file for it: `server/test/source.test.ts` |
 | Designing for an AI as the reader | Names, descriptions and errors tell an assistant what to do next. See `server/tools/` |
-| Honest about gaps | “Not found”, “not final” and “records disagree” are part of each answer, and so is the list of records that weren’t used |
+| Honest about gaps | “Not found”, “not final” and “records disagree” are part of the answers, and so is the list of records that weren’t used |
 | Thinking like an attacker | Twelve threats with a control, a test and what remains: [threat model](docs/threat-model.md) |
-| Health data in its real shape | FHIR R4 records with real codes. Missing units, half dates, mistakes and unfinished results are handled and tested |
+| Health data in its real shape | FHIR R4 records with real codes. Missing and different units, half dates, mistakes and unfinished results are handled and tested |
+| Letting others look for faults | An independent AI review of the finished version found fifteen, three of them serious. All are repaired and listed: [defects](docs/defects.md) |
 | Showing something technical to people | The four doors and the wall, and each call as question, answer and log line |
 
 ## Run it
@@ -66,7 +69,7 @@ npm ci
 npm run ask
 ```
 
-`npm run ask` starts the server, asks for one summary and prints it. No AI is needed for that. `npm run ask -- P-1003` asks about another patient.
+`npm run ask` starts the server, asks for one summary and prints it with its warnings and gaps. No AI is needed for that. `npm run ask -- P-1003` asks about another patient.
 
 ### Connect an assistant
 
@@ -109,7 +112,7 @@ No assistant has been tried yet. The protocol’s own inspector hasn’t been ru
 - There is no sign-in. The server is meant for one computer and doesn’t belong on a network.
 - The summary reads allergies, five tests and medicines. Everything else is listed as not used.
 - The online page is a recording. It shows the server and says nothing about how an AI would use it.
-- No FHIR validator has checked the records, and nobody from the field has read or tried this.
+- An AI reviewer that didn’t build it has checked this version. No person from the field has read or tried it, and no FHIR validator has checked the records.
 - Automated accessibility checks pass, but nobody has gone through the page with a screen reader yet.
 
 ## Related work

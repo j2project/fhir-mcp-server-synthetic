@@ -16,8 +16,8 @@ npm run check
 ## Where things go
 
 - **The server is in `server/`.** Only `log.ts` may import anything that writes, only `http.ts` may listen, and nothing may connect to another computer. A test reads the imports and fails if that changes.
-- **A new question is a new tool,** with a file in `server/tools` and a [decision record](docs/adr/README.md): who needs it, and what it can give away. The approved list in `server/test/approved-tools.json` has to change with it, and that is the moment to look twice.
-- **`server/copied` holds unchanged copies.** Each folder has a file that names the repo, the version and a fingerprint. If a rule has to change, change it in its own repo first.
+- **A new question is a new tool,** with a file in `server/tools` and a [decision record](docs/adr/README.md): who needs it, and what it can give away. The approved words in `server/test/approved.json` have to change with it, and that is the moment to look twice. The file holds everything an assistant is told: the instructions, the tools, the resource and the prompt.
+- **`server/copied` holds unchanged copies.** Each folder has a file that names the repo, the version and a fingerprint. If a rule has to change, change it in its own repo first. What the server does about faults in a copy is in [0004](docs/adr/0004-rules-and-cases-are-copied-from-two-repos.md). After a new copy, look whether each of them is still needed.
 - **The page is in `src/`** and uses only types from the server. When an answer changes, run `npm run record` and look at what changed in `src/session.json`.
 - **`src/system` is a copy.** It comes from [Healthcare AI Components](https://github.com/j2project/healthcare-ai-components). Change the part there, release it, and copy it here with that repo’s `scripts/sync-system.mjs`. The same goes for the files listed in `src/system/SYSTEM.json`.
 - `index.html` and the files in `public` are made by a script in the same repo.

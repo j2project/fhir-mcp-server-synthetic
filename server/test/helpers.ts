@@ -52,6 +52,17 @@ export function textsIn(x: unknown, key = ''): { key: string; text: string }[] {
   return Object.entries(x).flatMap(([k, v]) => textsIn(v, Array.isArray(x) ? key : k));
 }
 
+/** Every text outside quoted_text, as one string. */
+export const ownWords = (x: unknown) =>
+  textsIn(x)
+    .filter((t) => t.key !== 'quoted_text')
+    .map((t) => t.text)
+    .join('\n');
+export const quotesIn = (x: unknown) =>
+  textsIn(x)
+    .filter((t) => t.key === 'quoted_text')
+    .map((t) => t.text);
+
 const subject = { reference: 'Patient/patient-1' };
 /** One record of a made-up patient, for a test that needs something the six patients don't have. */
 export const record = {
@@ -114,18 +125,20 @@ export const record = {
   }),
 };
 
-export const chartWith = (...records: object[]): Chart =>
-  readChart({
-    resourceType: 'Bundle',
-    type: 'collection',
-    entry: [
-      {
-        resourceType: 'Patient',
-        id: 'patient-1',
-        identifier: [{ value: 'P-0001' }],
-        name: [{ family: 'Test', given: ['Case'] }],
-        birthDate: '1970-01-01',
-      },
-      ...records,
-    ].map((resource) => ({ resource })),
-  });
+/** A file with one patient, as it would be read. `patient` changes what is known about them. */
+export const bundleWith = (patient: object, ...records: object[]) => ({
+  resourceType: 'Bundle',
+  type: 'collection',
+  entry: [
+    {
+      resourceType: 'Patient',
+      id: 'patient-1',
+      identifier: [{ value: 'P-0001' }],
+      name: [{ family: 'Test', given: ['Case'] }],
+      birthDate: '1970-01-01',
+      ...patient,
+    },
+    ...records,
+  ].map((resource) => ({ resource })),
+});
+export const chartWith = (...records: object[]): Chart => readChart(bundleWith({}, ...records));

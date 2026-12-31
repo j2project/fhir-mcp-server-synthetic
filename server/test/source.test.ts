@@ -89,6 +89,25 @@ describe('what the server’s code may do', () => {
   });
 });
 
+describe('the requirements', () => {
+  it('each has its number in the title of a test, except R19, which the shared file checks', () => {
+    const root = path.resolve(SERVER, '..'),
+      paper = readFileSync(path.join(root, 'docs/technical-specification.md'), 'utf8'),
+      wanted = [...paper.matchAll(/^\| (R\d+) \|/gm)].map((m) => m[1]);
+    const titles = ['server/test', 'recorder/test', 'test', 'e2e']
+      .flatMap((folder) =>
+        readdirSync(path.join(root, folder)).map((f) => path.join(root, folder, f)),
+      )
+      .filter((f) => /\.(test|spec)\.ts$/.test(f))
+      .flatMap((f) => [
+        ...readFileSync(f, 'utf8').matchAll(/(?:it|test)(?:\.each[^']*)?\(\s*['`]((?:R\d+ )+)/g),
+      ])
+      .flatMap((m) => m[1]?.trim().split(' ') ?? []);
+    expect(wanted).toHaveLength(22);
+    expect(wanted.filter((r) => !titles.includes(String(r)))).toEqual(['R19']);
+  });
+});
+
 describe('the copied files', () => {
   it.each([
     ['visit-prep', rules],

@@ -5,6 +5,7 @@
   "timestamp": "2026-12-31T08:00:00-08:00",
   "entry": [
     {
+      "fullUrl": "https://example.org/fhir/Patient/patient-1006",
       "resource": {
         "resourceType": "Patient",
         "id": "patient-1006",
@@ -26,6 +27,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1006-1",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1006-1",
@@ -92,6 +94,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/DocumentReference/note-1006-1",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "note-1006-1",

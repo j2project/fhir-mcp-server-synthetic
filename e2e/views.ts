@@ -7,6 +7,8 @@ export interface View {
   go?: (page: Page) => Promise<void>;
 }
 
+export const heading = (page: Page) => page.getByRole('heading', { level: 1 });
+
 /** Waits for the step to be on screen, because the page moves there by itself. */
 export const step = (page: Page, title: string) =>
   page.getByRole('heading', { level: 1, name: title, exact: true });
@@ -25,7 +27,7 @@ export const VIEWS: readonly View[] = [
   at('Find a patient', 'search', 'Who is there?'),
   at('One patient', 'summary', 'What is known about one patient?'),
   at('A test over time', 'results', 'How did a test change?'),
-  at('Proof for a request', 'evidence', 'What proof is there?'),
+  at('Documents for a request', 'evidence', 'Which documents are there?'),
   at('No tool for a change', 'change', 'Can it change a dose?'),
   at('Unknown patient', 'stranger', 'What if nobody has this number?'),
   at('Wrong input', 'nonsense', 'What if the question makes no sense?'),

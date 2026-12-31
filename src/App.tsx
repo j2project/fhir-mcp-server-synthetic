@@ -2,18 +2,30 @@ import { Doors } from './Doors';
 import { SESSION } from './session';
 import { StepPage } from './StepPage';
 import { AllSteps } from './Steps';
-import { Icon, Shell, useFreshPage, usePageTitle, useRoute } from './system';
-import { FIRST_LINE, STEP_WORDS, day, stepAt } from './words';
+import { Icon, Shell, usePageTitle, useRoute } from './system';
+import { useHeadingFirst } from './useHeadingFirst';
+import { EXPLAINED, FIRST_LINE, STEP_WORDS, day, stepAt } from './words';
 
 function Start() {
   return (
     <>
       <header className="intro">
-        <h1>Four questions an AI assistant may ask, and no way to change a record</h1>
-        <p className="intro__lede">
-          This is a small server for made-up health records. An assistant can connect to it, ask one
-          of four fixed questions, and get an answer that names its records.
-        </p>
+        <div className="intro__what">
+          <h1 tabIndex={-1}>
+            Four questions an AI assistant may ask, and no way to change a record
+          </h1>
+          <p className="intro__lede">
+            This is a small server for made-up health records. An assistant can connect to it, ask
+            one of four fixed questions, and get an answer that names its records.
+          </p>
+        </div>
+        <div className="intro__words">
+          {EXPLAINED.map(([word, means]) => (
+            <p key={word}>
+              <strong>{word}</strong> {means}
+            </p>
+          ))}
+        </div>
       </header>
       <Doors />
       <section className="start__steps stack" aria-labelledby="session">
@@ -32,7 +44,7 @@ function Start() {
 function Page() {
   const chosen = stepAt(useRoute(), SESSION.steps);
   usePageTitle('FHIR MCP Server', chosen ? STEP_WORDS[chosen.id].title : 'Four questions');
-  useFreshPage(chosen?.id ?? '');
+  useHeadingFirst(chosen?.id ?? '');
   return (
     <div className="page">
       <p className="first-line">

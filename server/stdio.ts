@@ -4,13 +4,16 @@ import { openLog } from './log.ts';
 import { createServer } from './server.ts';
 import { readSettings } from './settings.ts';
 
-const settings = readSettings(process.env, process.argv.slice(2));
-// Standard output belongs to the protocol. Words for a person go to standard error.
-if ('refuse' in settings) {
-  process.stderr.write(`${settings.refuse}\n`);
-  process.exitCode = 1;
-} else {
+/** Starts, or says in one sentence why it can't. */
+function start(): { say: string } | { refuse: string } {
+  const settings = readSettings(process.env, process.argv.slice(2));
+  if ('refuse' in settings) return settings;
   const log = openLog(settings.log);
+  if ('refuse' in log) return log;
   serveStdio(() => createServer(log), { maxSubscriptions: 0 });
-  process.stderr.write(`Four questions, made-up records. The log is ${settings.log}\n`);
+  return { say: `Four questions, made-up records. The log is ${settings.log}` };
 }
+const it = start();
+if ('refuse' in it) process.exitCode = 1;
+// Standard output belongs to the protocol. Words for a person go to standard error.
+process.stderr.write(`${'refuse' in it ? it.refuse : it.say}\n`);

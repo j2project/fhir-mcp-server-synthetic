@@ -5,6 +5,7 @@
   "timestamp": "2026-12-31T08:00:00-08:00",
   "entry": [
     {
+      "fullUrl": "https://example.org/fhir/Patient/patient-1002",
       "resource": {
         "resourceType": "Patient",
         "id": "patient-1002",
@@ -26,6 +27,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/AllergyIntolerance/allergy-1002-1",
       "resource": {
         "resourceType": "AllergyIntolerance",
         "id": "allergy-1002-1",
@@ -55,6 +57,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/MedicationRequest/medicine-1002-1",
       "resource": {
         "resourceType": "MedicationRequest",
         "id": "medicine-1002-1",
@@ -81,6 +84,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/MedicationRequest/medicine-1002-2",
       "resource": {
         "resourceType": "MedicationRequest",
         "id": "medicine-1002-2",
@@ -107,6 +111,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/MedicationRequest/medicine-1002-3",
       "resource": {
         "resourceType": "MedicationRequest",
         "id": "medicine-1002-3",
@@ -133,6 +138,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1002-1",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1002-1",
@@ -181,6 +187,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1002-2",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1002-2",
@@ -229,6 +236,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1002-3",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1002-3",

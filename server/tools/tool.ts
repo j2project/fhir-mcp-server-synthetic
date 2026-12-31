@@ -1,6 +1,16 @@
 /** What a tool is made of. The server checks the input before a tool sees it, so a tool only answers. */
 import type { McpServer } from '@modelcontextprotocol/server';
-import type { z } from 'zod';
+import { z } from 'zod';
+
+/** The same extra field for each tool with lists that can be longer than one answer. */
+export const SKIP = z
+  .int()
+  .min(0)
+  .max(1000)
+  .optional()
+  .describe('How many rows of each list to pass over. Leave it out for the first 20');
+export const SKIP_HELP =
+  'Give skip as a whole number from 0 to 1000, such as 20 for the next ones, or leave it out.';
 
 interface Parts<I extends z.ZodType<Record<string, unknown>>, O extends z.ZodType> {
   name: string;

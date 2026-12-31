@@ -4,12 +4,18 @@ import type { Answer, Step, StepId } from './session';
 /** The first line of the page. R18 checks it. */
 export const FIRST_LINE = 'A script made every call on this page. No AI is involved.';
 
+/** What the two words in the name mean, for somebody who hears them for the first time. */
+export const EXPLAINED: readonly (readonly [word: string, means: string])[] = [
+  ['FHIR', 'is a shared way to write down health records, so that one system can read another’s.'],
+  ['MCP', 'is a shared way for an AI assistant to ask another program for something.'],
+];
+
 interface StepWords {
   /** Short, for the row of steps. */
   label: string;
   title: string;
   lead: string;
-  /** What this step doesn’t prove. */
+  /** What this step doesn’t show. */
   limit?: string;
 }
 export const STEP_WORDS: Record<StepId, StepWords> = {
@@ -34,9 +40,9 @@ export const STEP_WORDS: Record<StepId, StepWords> = {
     lead: 'The newest result comes first, and it isn’t final yet. One result was marked as a mistake, so it is left out and named.',
   },
   evidence: {
-    label: 'Proof for a request',
-    title: 'What proof is there?',
-    lead: 'Each rule stands next to the documents of the kind it asks for. Nothing here says approved or denied, because a person decides that.',
+    label: 'Documents for a request',
+    title: 'Which documents are there?',
+    lead: 'Each rule stands next to what the policy asks for and the documents of that kind. Nobody has checked whether they are enough. Nothing here says approved or denied, because a person decides that.',
   },
   change: {
     label: 'Change a dose',
@@ -88,7 +94,7 @@ export const DOORS: readonly Door[] = [
     step: 'results',
   },
   {
-    title: 'What proof is there?',
+    title: 'Which documents are there?',
     tool: 'get_prior_auth_case',
     gives: 'A plan’s rules next to the documents in a request.',
     step: 'evidence',

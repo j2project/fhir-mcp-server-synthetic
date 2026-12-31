@@ -87,8 +87,14 @@ const Rule = z.strictObject({
   rule: z.string(),
   title: z.string(),
   rule_text: Quote,
-  asks_for: z.string().nullable().describe('The kind of document this rule asks for'),
-  documents: list(Quote).describe('Documents of that kind. Nobody has checked what they prove'),
+  asks_for: Quote.describe('Everything the policy asks for here, in its own words'),
+  kind_of_document: z
+    .string()
+    .nullable()
+    .describe('The kind of document named in it. Only this was used to choose the documents'),
+  documents: list(Quote).describe(
+    'Documents of that kind. Nobody has checked whether they hold what the rule asks for',
+  ),
   not_found: z.string().optional(),
   cautions: z.array(z.string()),
 });
@@ -131,13 +137,14 @@ export interface List<T> {
   rows: T[];
   more?: string | undefined;
 }
-/** Never more than 20 rows, and always how many there are. */
-export function listOf<T>(all: readonly T[], more: string): List<T> {
-  const rows = all.slice(0, MOST_ROWS);
+/** Never more than 20 rows, always how many there are, and how to get the next ones. */
+export function listOf<T>(all: readonly T[], skip = 0): List<T> {
+  const rows = all.slice(skip, skip + MOST_ROWS),
+    next = skip + rows.length;
   return {
     total: all.length,
     shown: rows.length,
     rows,
-    ...(all.length > rows.length ? { more } : {}),
+    ...(next < all.length ? { more: `Ask again with skip: ${next} for the next ones.` } : {}),
   };
 }

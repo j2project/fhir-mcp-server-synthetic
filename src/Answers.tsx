@@ -11,6 +11,7 @@ import type {
   Quote,
   Result,
   Rule,
+  Source,
 } from '../server/answers';
 import type { ListedTool, Step } from './session';
 import { Badge, Evidence, Icon, More } from './system';
@@ -58,6 +59,15 @@ const Records = ({ ids }: { ids: readonly string[] }) =>
     </p>
   );
 
+/** A record, and what it says when the sentence above leaves some of it out: often the unit. */
+const RecordsBehind = ({ all, said }: { all: readonly Source[]; said: string }) =>
+  all.map((r) => (
+    <p key={r.record} className="records">
+      <code>{r.record}</code>
+      {!said.includes(r.detail) && <span className="small">{r.detail}</span>}
+    </p>
+  ));
+
 const Cautions = ({ all }: { all: readonly string[] }) =>
   all.map((c) => (
     <p key={c} className="caution small">
@@ -97,7 +107,7 @@ const NotUsedGroup = ({ list }: { list: List<NotUsed> }) => (
   <Group
     tone="past"
     icon="past"
-    title="Left out, and why"
+    title="Records that weren’t used, and why"
     list={list}
     row={(x) => (
       <>
@@ -187,7 +197,7 @@ function Summary({ data, quotesFirst }: { data: PatientSummary; quotesFirst: boo
         row={(x) => (
           <>
             <p>{x.text}</p>
-            <Records ids={x.records.map((r) => r.record)} />
+            <RecordsBehind all={x.records} said={x.text} />
             <Cautions all={x.cautions} />
             <ForAPerson>{x.for_a_person}</ForAPerson>
           </>
@@ -201,7 +211,9 @@ function Summary({ data, quotesFirst }: { data: PatientSummary; quotesFirst: boo
         row={(x) => (
           <>
             <p>{x.text}</p>
+            <RecordsBehind all={x.records} said={x.text} />
             <p className="small muted">{x.looked_in}</p>
+            <Cautions all={x.cautions} />
             <ForAPerson>{x.for_a_person}</ForAPerson>
           </>
         )}
@@ -214,7 +226,7 @@ function Summary({ data, quotesFirst }: { data: PatientSummary; quotesFirst: boo
         row={(x) => (
           <>
             <p>{x.text}</p>
-            <Records ids={x.records.map((r) => r.record)} />
+            <RecordsBehind all={x.records} said={x.text} />
             <Cautions all={x.cautions} />
           </>
         )}
@@ -256,7 +268,7 @@ const ResultRow = ({ r }: { r: Result }) => (
     <div>
       <p>{r.date ? day(r.date) : 'No date given'}</p>
       <p className="small muted">
-        {r.lab_range ? `The lab’s range is ${r.lab_range}` : 'No range from the lab'}
+        {r.lab_range ? `The lab’s range is ${r.lab_range}` : 'No lab range to show'}
       </p>
       <Records ids={[r.record]} />
     </div>
@@ -292,9 +304,10 @@ const RuleRow = ({ r }: { r: Rule }) => (
       <code>{r.rule}</code> <strong>{r.title}</strong>
     </p>
     <Quoted q={r.rule_text} from="the rule" />
-    {r.asks_for && (
+    <Quoted q={r.asks_for} from="what the policy asks for" />
+    {r.kind_of_document && (
       <p className="small muted">
-        In the request, of the kind “{r.asks_for}”: {r.documents.total}
+        In the request, of the kind “{r.kind_of_document}”: {r.documents.total}
       </p>
     )}
     {r.documents.rows.map((d) => (
@@ -304,7 +317,7 @@ const RuleRow = ({ r }: { r: Rule }) => (
     <Cautions all={r.cautions} />
   </div>
 );
-const Proof = ({ data }: { data: PriorAuthEvidence }) => (
+const Request = ({ data }: { data: PriorAuthEvidence }) => (
   <>
     <p>
       Request <strong>{data.case_number}</strong> for {data.request.service} on{' '}
@@ -359,7 +372,7 @@ export function ReadableAnswer({ step: { id, answer } }: { step: Step }) {
     case 'results':
       return <Results data={answer.data} />;
     case 'evidence':
-      return <Proof data={answer.data} />;
+      return <Request data={answer.data} />;
     case 'refused':
       return <No title="The server says no" say={answer.say} />;
     case 'error':

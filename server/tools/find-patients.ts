@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { FindPatients, listOf } from '../answers.ts';
 import type { PatientSummary } from '../answers.ts';
-import { oneLine } from '../plain.ts';
+import { fullName } from '../fhir.ts';
 import { CHARTS } from '../store.ts';
 import type { Chart } from '../store.ts';
 import { tool } from './tool.ts';
@@ -10,15 +10,12 @@ import { tool } from './tool.ts';
 /** Accents don't count, because not every keyboard has them. */
 const plain = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export const patientLine = (c: Chart): PatientSummary['patient'] => {
-  const [name] = c.patient.name;
-  return {
-    patient_number: c.number,
-    name: oneLine(`${name.given.join(' ')} ${name.family}`),
-    birth_year: Number(c.patient.birthDate.slice(0, 4)),
-    record: c.patient.id,
-  };
-};
+export const patientLine = (c: Chart): PatientSummary['patient'] => ({
+  patient_number: c.number,
+  name: fullName(c.patient.name[0]),
+  birth_year: Number(c.patient.birthDate.slice(0, 4)),
+  record: c.patient.id,
+});
 
 export const findPatients = tool({
   name: 'find_patients',
@@ -43,7 +40,8 @@ export const findPatients = tool({
     const start = plain(last_name_starts_with.trim()),
       hits = [...CHARTS.values()].filter((c) => plain(c.patient.name[0].family).startsWith(start));
     return {
-      patients: listOf(hits.map(patientLine), 'Use more letters of the last name.'),
+      // There are fewer patients than one list can hold, so this one is never cut.
+      patients: listOf(hits.map(patientLine)),
       ...(hits.length === 0
         ? {
             not_found: `No last name starts with these letters. Looked through all ${CHARTS.size} made-up patients.`,

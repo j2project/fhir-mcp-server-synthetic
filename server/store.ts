@@ -11,6 +11,7 @@ import p1005 from './data/patients/patient-1005.json' with { type: 'json' };
 import p1006 from './data/patients/patient-1006.json' with { type: 'json' };
 import caseFiles from './copied/proof-before-autonomy/cases.json' with { type: 'json' };
 import policyFile from './copied/proof-before-autonomy/fictional-imaging.json' with { type: 'json' };
+import { MOST_ROWS } from './answers.ts';
 import { Bundle } from './fhir.ts';
 import type { ChartRecord, Patient } from './fhir.ts';
 
@@ -19,27 +20,34 @@ const PriorAuthCase = z.strictObject({
   copied_from: z.string(),
   submission: z.looseObject({
     plan_id: z.string(),
-    service_code: z.string(),
+    service_code: z.string().regex(/^SYN-[A-Z]{1,8}-\d{1,4}$/),
     service_date: z.iso.date(),
     urgency: z.string(),
     cited_policy_version: z.int().nullable(),
     evidence: z.array(
-      z.strictObject({ evidence_id: z.string(), kind: z.string(), text: z.string() }),
+      z.strictObject({
+        evidence_id: z.string().regex(/^DOC-\d{1,3}$/),
+        kind: z.string(),
+        text: z.string(),
+      }),
     ),
   }),
 });
+/** These numbers stand in our own sentences, so each has one form. */
+const CLAUSE_ID = z.string().regex(/^[A-Z]{1,8}-\d{1,2}\.\d{1,2}$/);
 const PolicyVersion = z.looseObject({
-  policy_id: z.string(),
+  policy_id: z.string().regex(/^fictional-[a-z]{1,20}$/),
   version: z.int(),
   title: z.string(),
   plan_id: z.string(),
   service_codes: z.array(z.string()),
   effective_from: z.iso.date(),
   effective_to: z.iso.date().nullable(),
-  clauses: z.array(z.strictObject({ clause_id: z.string(), title: z.string(), text: z.string() })),
-  criteria: z.array(
-    z.looseObject({ clause_id: z.string(), label: z.string(), request_text: z.string() }),
-  ),
+  clauses: z.array(z.strictObject({ clause_id: CLAUSE_ID, title: z.string(), text: z.string() })),
+  // The list of rules in an answer is never cut, so there can't be more than it holds.
+  criteria: z
+    .array(z.looseObject({ clause_id: CLAUSE_ID, label: z.string(), request_text: z.string() }))
+    .max(MOST_ROWS),
 });
 export type PriorAuthCase = z.infer<typeof PriorAuthCase>;
 export type PolicyVersion = z.infer<typeof PolicyVersion>;
@@ -65,6 +73,8 @@ export function readChart(file: unknown): Chart {
   const all = Bundle.parse(file).entry.map((e) => e.resource);
   const [patient, ...others] = all.filter((r) => r.resourceType === 'Patient');
   if (!patient || others.length > 0) throw new Error('A file needs exactly one patient.');
+  if (new Set(all.map((r) => r.id)).size < all.length)
+    throw new Error('Two records have the same number.');
   return freeze({
     number: patient.identifier[0].value,
     patient,
@@ -76,12 +86,14 @@ export function readChart(file: unknown): Chart {
 export const CHARTS: ReadonlyMap<string, Chart> = new Map(
   [p1001, p1002, p1003, p1004, p1005, p1006].map(readChart).map((c) => [c.number, c]),
 );
+export const readCases = (file: unknown): readonly PriorAuthCase[] =>
+  freeze(z.array(PriorAuthCase).parse(file));
+export const readPolicies = (file: unknown): readonly PolicyVersion[] =>
+  freeze(z.looseObject({ versions: z.array(PolicyVersion) }).parse(file).versions);
 export const CASES: ReadonlyMap<string, PriorAuthCase> = new Map(
-  freeze(z.array(PriorAuthCase).parse(caseFiles)).map((c) => [c.case_number, c]),
+  readCases(caseFiles).map((c) => [c.case_number, c]),
 );
-export const POLICIES: readonly PolicyVersion[] = freeze(
-  z.looseObject({ versions: z.array(PolicyVersion) }).parse(policyFile).versions,
-);
+export const POLICIES = readPolicies(policyFile);
 
 /** For a number that was checked before. Not finding it now is a fault in this server. */
 export function found<T>(list: ReadonlyMap<string, T>, number: string): T {

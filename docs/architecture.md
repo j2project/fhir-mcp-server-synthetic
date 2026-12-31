@@ -52,16 +52,17 @@ Rounded ends are people and systems that aren’t ours. Rectangles are our code.
 flowchart TB
   %% view: parts
   accTitle: The parts of the server
-  accDescr: Two entries, one for standard input and output and one for HTTP, create the same server. Every call goes through the server, which checks the input, asks one of four tools and writes a line to the log. Tools use the summary rules, the notes reader, the results reader and the record store. The HTTP entry writes a line for a caller it turns away.
+  accDescr: Two entries, one for standard input and output and one for HTTP, create the same server. Every call goes through the server, which checks the input, asks one of four tools and writes a line to the log. Tools use the preparation, the summary rules, the notes reader, the results reader and the record store. The preparation gets a chart ready for the summary rules. The HTTP entry writes a line for a request it turns away.
   stdio[Entry for this computer] -->|creates| server[Server]
   http[Entry for HTTP] -->|checks, then creates| server
   server -->|checked input| tools[Four tools]
-  tools -->|records of one patient| rules[Summary rules]
+  tools -->|records of one patient| ready[Preparation]
+  ready -->|records without long texts| rules[Summary rules]
   tools -->|notes| notes[Notes reader]
   tools -->|one test| results[Results reader]
   tools -->|a number| store[(Record store)]
   server -->|one line for each call| log[Call log]
-  http -->|callers turned away| log
+  http -->|requests turned away| log
 ```
 
 The demo page never meets the server. It gets a recording.
@@ -79,12 +80,13 @@ flowchart LR
 | Box | File | Job | May use |
 |---|---|---|---|
 | Entry for this computer | `server/stdio.ts`, `server/settings.ts` | Starts the server on standard input and output. Refuses to start with an address in its settings | Server, Call log |
-| Entry for HTTP | `server/http.ts` | Listens on 127.0.0.1, checks host, origin, path, method and length | Server, Call log |
+| Entry for HTTP | `server/http.ts` | Listens on 127.0.0.1, checks host, origin, path, method and length. Writes the line for what it turns away, and for what the SDK refuses before the server’s gate | Server, Call log |
 | Server | `server/server.ts`, `server/about.ts` | One function that creates the server, with the tools, the resource and the prompt. Its gate sees each call first: it refuses, asks the tool, and writes the line. No line, no answer | Four tools, Call log |
-| Four tools | `server/tools/`, `server/answers.ts` | One file for each: input, output, one question. The shapes of the answers stand together, so the demo page can use their types | Summary rules, Notes reader, Results reader, Record store |
+| Four tools | `server/tools/`, `server/answers.ts` | One file for each: input, output, one question. The shapes of the answers stand together, so the demo page can use their types | Preparation, Summary rules, Notes reader, Results reader, Record store |
+| Preparation | `server/prepare.ts`, `server/own-words.ts` | Gets a chart ready for the summary rules: long names, doses and reactions move to a quote, and lab ranges are left out when a result has several. Replaces the few sentences of theirs that would promise too much here | Notes reader, Results reader |
 | Summary rules | `server/copied/visit-prep/` | An unchanged copy of the rules from Visit Prep, newer than version 1.2.0. Only for the summary | Nothing |
-| Notes reader | `server/notes.ts`, `server/plain.ts` | The free text of a patient’s notes and of a case’s documents, as `quoted_text` with where it stands. Moves long names and doses out of our sentences. New here, with its own tests | Nothing |
-| Results reader | `server/results.ts` | One test over time: what counts, what is left out, what isn’t final. New here, with its own tests | Notes reader, for comments |
+| Notes reader | `server/notes.ts`, `server/plain.ts` | The free text of a patient’s notes and of a case’s documents, as `quoted_text` with where it stands. New here, with its own tests | Nothing |
+| Results reader | `server/results.ts` | One test over time: what counts, what is left out, what isn’t final, and which unit a value and its range have. New here, with its own tests | Notes reader, for comments |
 | Record store | `server/store.ts`, `server/fhir.ts`, `server/data/`, `server/copied/proof-before-autonomy/` | Patients, cases and policies, read and checked when the server starts, then frozen | Nothing |
 | Call log | `server/log.ts` | One line for each call. The only file that may write | Nothing |
 | Recorder script | `recorder/record-session.ts` | Calls the running server with a fixed list and saves what comes back | The official client package |
@@ -124,7 +126,7 @@ flowchart TB
 | F2 | Input check to tools | Values of known type and length | Function call | A patient number | No |
 | F3 | Records to tools | FHIR R4 records, and documents of the cases, with free text in them | Loaded when the server starts | Made-up people | Yes |
 | F4 | Tools to assistant | Facts with record numbers, and quotes marked as quotes | Standard output, or HTTP | Made-up people | Yes |
-| F5 | Input check to log | Time, tool, patient or case number, allowed or refused, one of six fixed reasons, duration | A line in a file on this computer | A patient number | No |
+| F5 | Input check to log | Time, tool, patient or case number, allowed or refused, one of seven fixed reasons, duration | A line in a file on this computer | A patient number | No |
 
 With a real model behind the assistant, F4 goes on to that model’s vendor. That is the flow a privacy review would start with.
 
@@ -173,11 +175,13 @@ sequenceDiagram
 | A tool that doesn’t exist | A protocol error with the names of the four, and a log line | R1, R12 |
 | Input that makes no sense | `isError`, and a sentence that says what each field needs | R4, R5 |
 | An unknown patient | `isError`, and “Use find_patients first” | R5 |
-| More than 20 results | The newest 20, the full number, and how to get the others | R10 |
+| More than 20 rows in a list | The first 20, the full number, and how to get the others | R10 |
 | Two records disagree | Both, marked as a disagreement | R8 |
-| A question about a verdict | The rules and the passages. No “met” or “not met” | R22 |
-| A web page tries to call the server | 403, and a log line | R15 |
-| The log can’t be written | No answer, and that is said | R12 |
+| A question about a verdict | The rules, what the policy asks for, and the passages. No “met” or “not met” | R22 |
+| A web page tries to call the server | 403, and a log line | R12, R15 |
+| A message the SDK can’t read, over HTTP | 400 or higher, and a log line | R12 |
+| The same over standard input | An error or no reply, and no log line | R12 |
+| The log can’t be written | No answer, and that is said. At the start: one sentence, and the server doesn’t start | R12 |
 
 There is no states view: the server keeps nothing between two calls.
 

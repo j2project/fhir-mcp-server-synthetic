@@ -5,6 +5,7 @@
   "timestamp": "2026-12-31T08:00:00-08:00",
   "entry": [
     {
+      "fullUrl": "https://example.org/fhir/Patient/patient-1005",
       "resource": {
         "resourceType": "Patient",
         "id": "patient-1005",
@@ -26,9 +27,18 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/AllergyIntolerance/allergy-1005-1",
       "resource": {
         "resourceType": "AllergyIntolerance",
         "id": "allergy-1005-1",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "inactive"
+            }
+          ]
+        },
         "verificationStatus": {
           "coding": [
             {
@@ -48,6 +58,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/MedicationStatement/medicine-1005-1",
       "resource": {
         "resourceType": "MedicationStatement",
         "id": "medicine-1005-1",
@@ -76,6 +87,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/MedicationStatement/medicine-1005-2",
       "resource": {
         "resourceType": "MedicationStatement",
         "id": "medicine-1005-2",
@@ -101,6 +113,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1005-1",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1005-1",
@@ -134,6 +147,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1005-2",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1005-2",
@@ -182,6 +196,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1005-3",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1005-3",
@@ -217,6 +232,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Observation/result-1005-4",
       "resource": {
         "resourceType": "Observation",
         "id": "result-1005-4",
@@ -265,6 +281,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/Condition/condition-1005-1",
       "resource": {
         "resourceType": "Condition",
         "id": "condition-1005-1",
@@ -278,6 +295,7 @@
       }
     },
     {
+      "fullUrl": "https://example.org/fhir/DocumentReference/note-1005-1",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "note-1005-1",
