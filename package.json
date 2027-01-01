@@ -1,6 +1,6 @@
 {
   "name": "fhir-mcp-server-synthetic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Four read-only questions an AI assistant may ask about made-up health records, and no way to change one.",

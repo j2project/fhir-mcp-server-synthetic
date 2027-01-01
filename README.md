@@ -8,7 +8,7 @@ An AI assistant can ask this server four questions about made-up patients. Throu
 
 **FHIR** is a shared way to write down health records, so that one system can read another’s. **MCP**, the Model Context Protocol, is a shared way for an AI assistant to ask another program for something.
 
-**[Try it](https://j2project.github.io/fhir-mcp-server-synthetic/)** · [Technical specification](docs/technical-specification.md) · [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/0.1.0.md)
+**[Try it](https://j2project.github.io/fhir-mcp-server-synthetic/)** · [Technical specification](docs/technical-specification.md) · [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/0.1.1.md)
 
 ![The start page: four open doors, each with a question an assistant may ask. Where a fifth door for changing a record would be, there is a brick wall.](docs/images/four-questions.png)
 
@@ -91,6 +91,8 @@ Any assistant that can start a server on your computer will do. Many take a bloc
 On Windows, write the path with forward slashes, such as `C:/projects/fhir-mcp-server-synthetic/server/stdio.ts`. Then ask your assistant: “Which made-up patients are there with a name that starts with Tho?”
 
 With a real assistant, the answers go on to the company behind its model. These records are made up, so that does no harm here.
+
+Connect this server by itself, or turn off tools that can send or change things, and leave on any setting that asks you before a tool runs. One note and one case document in the made-up records hold text that tells an assistant what to do, so you can see what yours does with it.
 
 `npm run start:http` starts the same server at `http://127.0.0.1:8931/mcp`, for this computer only. Three settings can be changed: `FHIR_MCP_LOG` (where the log goes, `calls.log` if you don’t say), `FHIR_MCP_PORT`, and `FHIR_MCP_HOST`, which accepts nothing but `127.0.0.1`.
 

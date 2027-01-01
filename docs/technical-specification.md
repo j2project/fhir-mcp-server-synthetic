@@ -1,8 +1,8 @@
 # Technical specification: FHIR MCP Server on Synthetic Records
 
-Version 0.1.0. A prototype on made-up data. Not for clinical use.
+Version 0.1.1. A prototype on made-up data. Not for clinical use.
 
-Status: built, version 0.1.0. December 31, 2026.
+Status: built, version 0.1.1. January 1, 2027.
 
 ## 1. Purpose and scope
 
@@ -93,7 +93,7 @@ Two inputs weren’t in the plan. With a start date alone, a list that is cut af
 | The server | Vitest with the official client package, over both ways to connect, and with raw messages no client would send | The list, a call, a refusal, the log |
 | The page’s words | Vitest | Whether they fit the recording |
 | The demo page | Playwright | The recorded session, keyboard, focus, widths, axe |
-| The protocol’s own inspector | By hand before a release. **Not done for 0.1.0:** it needs a newer version of Node than the one on the computer this was built on, 24.16 | That a client from somebody else understands the server |
+| The protocol’s own inspector | By hand before a release. **Not done for 0.1.0 or 0.1.1:** it needs a newer version of Node than the one on the computer this was built on, 24.16 | That a client from somebody else understands the server |
 
 ## 6. What was tried before anything else
 

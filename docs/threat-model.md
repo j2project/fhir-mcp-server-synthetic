@@ -1,6 +1,6 @@
 # Threat model: FHIR MCP Server on Synthetic Records
 
-Status: built, version 0.1.0. December 31, 2026.
+Status: built, version 0.1.1. January 1, 2027.
 
 Scope: the server, both ways to connect, the log and the recorded session. Out of scope: the assistant, its model and vendor, and the computer it runs on. This is not a claim of security, compliance or certification.
 
