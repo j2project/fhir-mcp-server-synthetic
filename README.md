@@ -2,6 +2,8 @@
 
 # FHIR MCP Server on Synthetic Records
 
+[![Check and publish](https://github.com/j2project/fhir-mcp-server-synthetic/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/j2project/fhir-mcp-server-synthetic/actions/workflows/check.yml)
+
 An AI assistant can ask this server four questions about made-up patients. Through this server it can’t ask a fifth, and it can’t change anything, because there is no tool for that.
 
 **FHIR** is a shared way to write down health records, so that one system can read another’s. **MCP**, the Model Context Protocol, is a shared way for an AI assistant to ask another program for something.
