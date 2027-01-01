@@ -6,7 +6,7 @@ Notable changes to FHIR MCP Server on Synthetic Records. The format follows [Kee
 
 ### Changed
 
-- The summary rules are a newer copy from Visit Prep. They read the status of an allergy only from the standard list of codes. This server already refused any other, so no answer changes.
+- The summary rules are a newer copy from Visit Prep. They read the status of an allergy only from the standard list of codes. This server already refused any other, so no answer about the six made-up patients changes.
 - The README says how to connect an assistant more safely.
 
 ## [0.1.0] - 2026-12-31

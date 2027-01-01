@@ -75,7 +75,11 @@ npm run ask
 
 ### Connect an assistant
 
-Any assistant that can start a server on your computer will do. Many take a block like this one in their settings. Put in the full path to your copy:
+An assistant that can start an MCP server on your computer should be able to use it.
+
+Connect this server by itself, turn off your assistant’s own tools that can send or change things, such as a terminal, file writing, web access or email, and leave on any setting that asks you before a tool runs. One note and one case document in the made-up records hold text that tells an assistant what to do, so you can see what yours does with it.
+
+Many assistants take a block like this one in their settings. Put in the full path to your copy:
 
 ```json
 {
@@ -91,8 +95,6 @@ Any assistant that can start a server on your computer will do. Many take a bloc
 On Windows, write the path with forward slashes, such as `C:/projects/fhir-mcp-server-synthetic/server/stdio.ts`. Then ask your assistant: “Which made-up patients are there with a name that starts with Tho?”
 
 With a real assistant, the answers go on to the company behind its model. These records are made up, so that does no harm here.
-
-Connect this server by itself, or turn off tools that can send or change things, and leave on any setting that asks you before a tool runs. One note and one case document in the made-up records hold text that tells an assistant what to do, so you can see what yours does with it.
 
 `npm run start:http` starts the same server at `http://127.0.0.1:8931/mcp`, for this computer only. Three settings can be changed: `FHIR_MCP_LOG` (where the log goes, `calls.log` if you don’t say), `FHIR_MCP_PORT`, and `FHIR_MCP_HOST`, which accepts nothing but `127.0.0.1`.
 
@@ -116,7 +118,7 @@ No assistant has been tried yet. The protocol’s own inspector hasn’t been ru
 - There is no sign-in. The server is meant for one computer and doesn’t belong on a network.
 - The summary reads allergies, five tests and medicines. Everything else is listed as not used.
 - The online page is a recording. It shows the server and says nothing about how an AI would use it.
-- An AI reviewer that didn’t build it has checked this version. No person from the field has read or tried it, and no FHIR validator has checked the records.
+- An AI reviewer that didn’t build it checked version 0.1.0, and another read the changes for 0.1.1. No person from the field has read or tried it, and no FHIR validator has checked the records.
 - Automated accessibility checks pass, but nobody has gone through the page with a screen reader yet.
 
 ## Related work
