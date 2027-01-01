@@ -307,3 +307,10 @@ describe('sentences this server says in its own words', () => {
     for (const [theirs] of INSTEAD) expect(code).toContain(theirs);
   });
 });
+
+describe('the status of an allergy', () => {
+  it('from another list of codes never reaches the rules: the chart isn’t read at all', () => {
+    const odd = record.allergy('1', 'Penicillin', { verificationStatus: coded('refuted', LOCAL) });
+    expect(() => chartWith(odd)).toThrow(/allergyintolerance-verification/);
+  });
+});
