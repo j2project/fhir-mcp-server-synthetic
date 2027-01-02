@@ -1,13 +1,13 @@
 {
   "repo": "https://github.com/j2project/visit-prep",
   "version": "after 1.2.0, not in a numbered version yet",
-  "commit": "5e318110c84c3d5632c138237aba7269eb6a6dfe",
+  "commit": "204f4c8735c894b91338d0653b9ea17aec158eb2",
   "note": "An unchanged copy. Nobody edits it here. If a rule has to change, it changes in Visit Prep first.",
   "files": [
     {
       "file": "domain.ts",
       "from": "src/domain.ts",
-      "sha256": "0160570ff7619645e0adc536bd18b36a9be0264108d550849cfe951410297e3a"
+      "sha256": "6a1a416702289a19e822e64e0e8ed6d9e419e5cc6170acb6812d803c22373b95"
     }
   ]
 }

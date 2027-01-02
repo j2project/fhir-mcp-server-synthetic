@@ -13,7 +13,7 @@ const Coded = z.looseObject({
     .optional(),
   text: z.string().optional(),
 });
-/** A status that FHIR has a fixed list for. The summary rules read only the first code, so there is exactly one. */
+/** A status that FHIR has a fixed list for: one code, from that list. With anything else, the file isn’t read. */
 const Status = <T extends readonly string[]>(list: string, codes: T) =>
   z
     .looseObject({

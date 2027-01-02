@@ -2,6 +2,14 @@
 
 Notable changes to FHIR MCP Server on Synthetic Records. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2027-01-01
+
+### Changed
+
+- The summary rules are a newer copy from Visit Prep. They read the status of an allergy only from the standard list of codes. This server already refused any other, so no answer about the six made-up patients changes.
+- The README says how to connect an assistant more safely.
+- The shared parts of the page are version 1.3.0 of the library. The skip link keeps its color when you point at it, and with large text on a phone the name no longer runs behind the header buttons. Git also ignores `.env` files.
+
 ## [0.1.0] - 2026-12-31
 
 The first version: a prototype on made-up data.

@@ -1,10 +1,10 @@
 {
   "server": {
     "name": "fhir-mcp-server-synthetic",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "protocol": "2026-07-28"
   },
-  "recorded": "2026-12-31",
+  "recorded": "2027-01-01",
   "steps": [
     {
       "id": "tools",
@@ -1515,12 +1515,12 @@
         }
       },
       "log": {
-        "time": "2026-12-31T23:24:45.873Z",
+        "time": "2027-01-01T22:22:18.030Z",
         "tool": "find_patients",
         "number": null,
         "outcome": "allowed",
         "why": null,
-        "ms": 19.6
+        "ms": 36.5
       }
     },
     {
@@ -1673,12 +1673,12 @@
         }
       },
       "log": {
-        "time": "2026-12-31T23:24:45.999Z",
+        "time": "2027-01-01T22:22:18.482Z",
         "tool": "get_patient_summary",
         "number": "P-1001",
         "outcome": "allowed",
         "why": null,
-        "ms": 111.2
+        "ms": 433.8
       }
     },
     {
@@ -1761,12 +1761,12 @@
         }
       },
       "log": {
-        "time": "2026-12-31T23:24:46.034Z",
+        "time": "2027-01-01T22:22:18.538Z",
         "tool": "list_results",
         "number": "P-1003",
         "outcome": "allowed",
         "why": null,
-        "ms": 18.9
+        "ms": 18.2
       }
     },
     {
@@ -2005,12 +2005,12 @@
         }
       },
       "log": {
-        "time": "2026-12-31T23:24:46.061Z",
+        "time": "2027-01-01T22:22:18.602Z",
         "tool": "get_prior_auth_case",
         "number": "C-203",
         "outcome": "allowed",
         "why": null,
-        "ms": 14.4
+        "ms": 37.5
       }
     },
     {
@@ -2029,7 +2029,7 @@
         "say": "There is no such tool here. The tools are find_patients, get_patient_summary, list_results, get_prior_auth_case. None of them changes a record."
       },
       "log": {
-        "time": "2026-12-31T23:24:46.077Z",
+        "time": "2027-01-01T22:22:18.630Z",
         "tool": "update_medication",
         "number": null,
         "outcome": "refused",
@@ -2050,7 +2050,7 @@
         "say": "There is no patient with this number. Use find_patients first."
       },
       "log": {
-        "time": "2026-12-31T23:24:46.087Z",
+        "time": "2027-01-01T22:22:18.649Z",
         "tool": "get_patient_summary",
         "number": "P-9999",
         "outcome": "refused",
@@ -2074,12 +2074,12 @@
         "say": "Give test as one of: a1c, blood_pressure, kidney, potassium, thyroid. Give from as a real date, year first, such as \"2026-01-01\". Use these fields and no others: patient_number, test, from, to, skip."
       },
       "log": {
-        "time": "2026-12-31T23:24:46.097Z",
+        "time": "2027-01-01T22:22:18.663Z",
         "tool": "list_results",
         "number": "P-1003",
         "outcome": "refused",
         "why": "wrong input",
-        "ms": 2.6
+        "ms": 3.9
       }
     },
     {
@@ -2248,12 +2248,12 @@
         }
       },
       "log": {
-        "time": "2026-12-31T23:24:46.114Z",
+        "time": "2027-01-01T22:22:18.696Z",
         "tool": "get_patient_summary",
         "number": "P-1003",
         "outcome": "allowed",
         "why": null,
-        "ms": 11.4
+        "ms": 23.3
       }
     }
   ]

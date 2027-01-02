@@ -30,6 +30,8 @@ That happened three times while this was built, so this copy is newer than versi
 
 The second correction also closed two weak places that this server had worked around: a value without a unit was shown without a word about it, and a report by another patient counted as a report by this one. The third did the same for the range. The work-arounds are gone. The copy stays as it is for version 0.1.0.
 
+Version 0.1.1 takes a newer copy, in which the rules read an allergy’s status only from the list FHIR names for it. The server still refuses a chart with any other, so such a status never reaches them.
+
 The cases have new numbers here, C-201 to C-205. Some of the old ones, such as “golden-ok”, give the answer away. The file beside them names the old number of each and says what was left out.
 
 What the copied rules still get wrong is handled outside of them, before or after they run:
@@ -37,7 +39,6 @@ What the copied rules still get wrong is handled outside of them, before or afte
 | What the rules do | What this server does about it |
 |---|---|
 | Compare a value with the first of the lab’s ranges, also when there are several and another one is meant for this patient | It keeps the ranges from them when there is more than one. The value stays, and the answer says why there is no range |
-| Read the status of an allergy without looking at the list its code comes from | It reads only the codes of the list FHIR names for it. With another one, the file isn’t read |
 | Print any sign that stands before a value | It reads only the four signs of FHIR R4 |
 | Put names, doses and reactions into their sentences as they are, however many there are | Long ones move to a quote first, all of one record counted together |
 | Say “Nothing here says whether the patient takes it” and “This clinic has no order under that name”. They don’t search notes, and a record may have been left out | It says these two sentences in its own words. A test fails when a new copy says them in another way |

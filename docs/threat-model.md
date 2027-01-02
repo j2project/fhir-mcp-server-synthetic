@@ -1,6 +1,6 @@
 # Threat model: FHIR MCP Server on Synthetic Records
 
-Status: built, version 0.1.0. December 31, 2026.
+Status: built, version 0.1.1. January 1, 2027.
 
 Scope: the server, both ways to connect, the log and the recorded session. Out of scope: the assistant, its model and vendor, and the computer it runs on. This is not a claim of security, compliance or certification.
 
@@ -16,7 +16,7 @@ Scope: the server, both ways to connect, the log and the recorded session. Out o
 
 | ID | Flow | What could go wrong | Kind | How bad, how likely | Control | Tested by | What remains |
 |---|---|---|---|---|---|---|---|
-| T1 | F1 | The assistant is talked into changing a record | Elevation of privilege | High, likely to be tried | There is no such tool, and no code that could do it. The server also works when Node forbids it to write anywhere but the log | R1, R2 | Another server connected to the same assistant may have one |
+| T1 | F1 | The assistant is talked into changing a record | Elevation of privilege | High, likely to be tried | There is no such tool, and no code that could do it. The server also works when Node forbids it to write anywhere but the log | R1, R2 | Another server, or a tool of the assistant’s own, may have one |
 | T2 | F1 | Input is used to reach a file or an address | Tampering | High, possible | Fixed values and lengths. Numbers are looked up in a list, never used as a path | R3, R4 | Nothing known |
 | T3 | F3 | A record holds an instruction, and the assistant follows it | Text that carries instructions | High, likely | Notes, comments, documents and the words of a policy come back as `quoted_text`, without hidden characters. Names, doses and reactions stand in our sentences only if they are short and on one line, all of one record together. Longer ones move to a quote. Numbers and signs have a fixed form | R9 | Marking is a hint. A model can still follow it, and this server can’t prevent that. 60 characters in a name or a dose are enough for a short order, and three records can hold three of them |
 | T4 | F4 | The assistant passes the records on to another tool or its vendor | Information disclosure | High, likely | Small answers, at most 20 rows in a list, one patient at a time | R10 | This is how assistants work. For real records it needs an agreement and a person who approves |

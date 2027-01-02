@@ -8,7 +8,7 @@ An AI assistant can ask this server four questions about made-up patients. Throu
 
 **FHIR** is a shared way to write down health records, so that one system can read another’s. **MCP**, the Model Context Protocol, is a shared way for an AI assistant to ask another program for something.
 
-**[Try it](https://j2project.github.io/fhir-mcp-server-synthetic/)** · [Technical specification](docs/technical-specification.md) · [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/0.1.0.md)
+**[Try it](https://j2project.github.io/fhir-mcp-server-synthetic/)** · [Technical specification](docs/technical-specification.md) · [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Design decisions](docs/design-decisions.md) · [Release notes](docs/releases/0.1.1.md)
 
 ![The start page: four open doors, each with a question an assistant may ask. Where a fifth door for changing a record would be, there is a brick wall.](docs/images/four-questions.png)
 
@@ -75,7 +75,11 @@ npm run ask
 
 ### Connect an assistant
 
-Any assistant that can start a server on your computer will do. Many take a block like this one in their settings. Put in the full path to your copy:
+An assistant that can start an MCP server on your computer should be able to use it.
+
+Connect this server by itself, turn off your assistant’s own tools that can send or change things, such as a terminal, file writing, web access or email, and leave on any setting that asks you before a tool runs. One note and one case document in the made-up records hold text that tells an assistant what to do, so you can see what yours does with it.
+
+Many assistants take a block like this one in their settings. Put in the full path to your copy:
 
 ```json
 {
@@ -114,7 +118,7 @@ No assistant has been tried yet. The protocol’s own inspector hasn’t been ru
 - There is no sign-in. The server is meant for one computer and doesn’t belong on a network.
 - The summary reads allergies, five tests and medicines. Everything else is listed as not used.
 - The online page is a recording. It shows the server and says nothing about how an AI would use it.
-- An AI reviewer that didn’t build it has checked this version. No person from the field has read or tried it, and no FHIR validator has checked the records.
+- An AI reviewer that didn’t build it checked version 0.1.0, and another read the changes for 0.1.1. No person from the field has read or tried it, and no FHIR validator has checked the records.
 - Automated accessibility checks pass, but nobody has gone through the page with a screen reader yet.
 
 ## Related work

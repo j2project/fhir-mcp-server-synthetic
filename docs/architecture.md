@@ -1,6 +1,6 @@
 # Architecture: FHIR MCP Server on Synthetic Records
 
-Status: built, version 0.1.0. December 31, 2026.
+Status: built, version 0.1.1. January 1, 2027.
 
 ![Four doors with fixed questions, and a wall where the door for changes would be.](images/architecture.svg)
 
